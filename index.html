@@ -55,6 +55,13 @@ body.embed .kv.solo-pub-block{display:grid}
 .wx .w svg{display:block;margin:0 auto 2px}
 .wx .k{font-size:.72rem;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
 .wx .v{font-weight:800;font-size:1.15rem;overflow-wrap:anywhere}
+#wx2{grid-template-columns:repeat(4,1fr)} @media(max-width:520px){#wx2{grid-template-columns:repeat(2,1fr)}}
+.wx .v small{font-size:.7rem;font-weight:600;color:var(--mut)}
+.dia .ico{width:46px;height:46px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;color:#003F69;margin:6px 0 2px}
+.dia.ok .ico{background:var(--ok)}.dia.warn .ico{background:var(--warn)}.dia.no .ico{background:var(--no);color:#fff}
+body.embed .solo-int-txt{display:none!important}
+body.embed #nowKvPub{display:none!important}
+body.embed #nowReasons.okr{display:none}
 .wx .v.t{font-size:.85rem;line-height:1.2}
 .dia .tw{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--ink);margin-top:6px}
 @media (max-width:480px){
@@ -77,7 +84,7 @@ body.embed .kv.solo-pub-block{display:grid}
 <section class="card wide solo-pub-block" id="diasCard">
   <h2>¿Cómo estará el mar?</h2>
   <div class="dias" id="dias"></div>
-  <div class="small" style="margin-top:8px">Estado del mar previsto en Sant Elm por la mañana (9:00-13:00). Previsión automática: si tienes una salida reservada, te la confirmamos cada mañana.</div>
+  <div class="small" style="margin-top:8px">🕘 Por la mañana (9-13 h) · si tienes reserva, te la confirmamos cada día.</div>
 </section>
 
 <section class="card wide" id="parteCard" style="display:none">
@@ -89,6 +96,7 @@ body.embed .kv.solo-pub-block{display:grid}
   <h2>Ahora</h2>
   <div class="light"><div id="nowDot" class="dot na">…</div><div><div id="nowTitle" style="font-weight:700"></div><ul id="nowReasons" class="reasons"></ul></div></div>
   <div class="kv solo-int-block" id="nowKv" style="margin-top:12px"></div>
+  <div class="wx" id="wx2"></div>
   <div class="wx" id="wx"></div>
   <div class="kv solo-pub-block" id="nowKvPub" style="margin-top:12px"></div>
   <details class="nav solo-pub-block"><summary>Datos para navegantes</summary><div class="kv" id="nowKvNav" style="margin-top:8px"></div></details>
@@ -104,7 +112,7 @@ body.embed .kv.solo-pub-block{display:grid}
 <section class="card wide">
   <h2>Próximas 72 h · salir con la barca</h2>
   <div class="timeline" id="timeline"></div>
-  <div class="small">Pasa el dedo o el ratón por encima de cada hora para ver el detalle.<span class="solo-int"> Se usa la predicción corregida con tus observaciones (si las hay).</span></div>
+  <div class="small solo-int-txt">Pasa el dedo o el ratón por encima de cada hora para ver el detalle.<span class="solo-int"> Se usa la predicción corregida con tus observaciones (si las hay).</span></div>
   <div id="slotInfo" class="small" style="margin-top:8px;color:var(--ink)"></div>
 </section>
 
@@ -118,7 +126,7 @@ body.embed .kv.solo-pub-block{display:grid}
     <div id="evoTip" class="small" style="position:absolute;top:0;left:0;display:none;pointer-events:none;background:rgba(0,30,50,.92);color:var(--ink);border:1px solid #2b6f9e;border-radius:8px;padding:6px 9px;white-space:nowrap;z-index:5"></div>
   </div>
   <div id="evoLeg" class="small" style="margin-top:8px"></div>
-  <div class="small" style="margin-top:4px">Último día y próximos días. Toca o pasa el ratón por la gráfica para ver cada hora.</div>
+  <div class="small solo-int-txt" style="margin-top:4px">Último día y próximos días. Toca o pasa el ratón por la gráfica para ver cada hora.</div>
 </section>
 
 <section class="card wide interno">
@@ -332,7 +340,7 @@ function drawEvo(ni,bf){
   const EMB=document.body.classList.contains("embed");
   const sOla=panel("evoOla",[{k:"hs",c:"#6cc4ff",fill:.18,w:2.2},{k:"dock",c:"#ffffff",dash:"6 4",w:2}],[{v:CFG.tEmbN,c:no,l:"muelle: no embarcar"},{v:CFG.tNavN,c:warn,l:"mar abierto: no salir"}],"m");
   const sVie=panel("evoViento",[{k:"wg",c:"#f1c40f",fill:.12,w:1.5},{k:"ws",c:"#33C6AB",w:2.4}],[{v:CFG.tWindN,c:no,l:"viento: no salir"}],"kn");
-  document.getElementById("evoLeg").innerHTML=`<span style="color:#6cc4ff">━ olas mar adentro</span> &nbsp; <span style="color:#fff">┅ olas en el muelle (estimadas)</span> &nbsp; <span style="color:#33C6AB">━ viento medio</span> &nbsp; <span style="color:#f1c40f">━ rachas</span> &nbsp; <span>barra inferior: <b style="color:${ok}">salir</b> / <b style="color:${warn}">precaución</b> / <b style="color:${no}">no salir</b></span>`;
+  document.getElementById("evoLeg").innerHTML=EMB?`<span style="color:#6cc4ff">━ olas</span> &nbsp; <span style="color:#fff">┅ olas en el muelle</span> &nbsp; <span style="color:#33C6AB">━ viento</span> &nbsp; <span style="color:#f1c40f">━ rachas</span> &nbsp; <b style="color:${ok}">■</b> salir <b style="color:${warn}">■</b> justo <b style="color:${no}">■</b> no`:`<span style="color:#6cc4ff">━ olas mar adentro</span> &nbsp; <span style="color:#fff">┅ olas en el muelle (estimadas)</span> &nbsp; <span style="color:#33C6AB">━ viento medio</span> &nbsp; <span style="color:#f1c40f">━ rachas</span> &nbsp; <span>barra inferior: <b style="color:${ok}">salir</b> / <b style="color:${warn}">precaución</b> / <b style="color:${no}">no salir</b></span>`;
   const tip=document.getElementById("evoTip"),wrap=tip.parentElement;const f=(v,d=1)=>v==null?"–":v.toFixed(d);
   function move(ev){const svg=ev.currentTarget,rc=svg.getBoundingClientRect();const cx=(ev.touches?ev.touches[0].clientX:ev.clientX);
     const x=(cx-rc.left)/rc.width*W;let i=Math.round((x-pl)/(W-pl-pr)*(N-1));i=Math.max(0,Math.min(N-1,i));const r=rows[i];
@@ -351,6 +359,7 @@ function render(){
   const EMB=document.body.classList.contains("embed");
   document.getElementById("nowTitle").textContent=EMB?(ev.lvl===0?"Ahora el mar está bien":ev.lvl===1?"Mar justo: lo valoramos en el muelle":"Ahora el mar no está para salir"):(ev.lvl===0?"Condiciones dentro de tus límites":ev.lvl===1?"Valorar en el muelle antes de embarcar":"Fuera de límites: anular o retrasar");
   if(EMB){dot.textContent=["BIEN","JUSTO","MAL"][ev.lvl]}
+  document.getElementById("nowReasons").className="reasons"+(ev.lvl===0?" okr":"");
   document.getElementById("nowReasons").innerHTML=(ev.reasons.length?ev.reasons:["Sin factores limitantes"]).map(r=>`<li>${r}</li>`).join("");
   const f=(v,d=1,u="")=>v==null?"–":v.toFixed(d)+u;
   document.getElementById("nowKv").innerHTML=[
@@ -364,6 +373,12 @@ function render(){
     ["Mejor amarre",bestSide(now)||"indiferente"]
   ].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join("");
   const tor=["Bajo","Medio","Alto"][stormLevel(now)];
+  {const sl=stormLevel(now);const dl=v=>v==null?"":["N","NE","E","SE","S","SW","W","NW"][Math.round(((v%360)+360)%360/45)%8];
+   document.getElementById("wx2").innerHTML=[
+    `<div class="w">${ICO_OLA}<div class="k">Olas fuera</div><div class="v">${f(now.hs,1," m")}</div></div>`,
+    `<div class="w">${ICO_MUELLE}<div class="k">En el muelle</div><div class="v">${ev.dock<0.15?"Calma":f(ev.dock,1," m")}</div></div>`,
+    `<div class="w">${icoViento(now.wd)}<div class="k">Viento</div><div class="v">${f(now.ws,0)} <small>kn ${dl(now.wd)}</small></div></div>`,
+    `<div class="w">${ICO_RAYO(sl>0)}<div class="k">Tormenta</div><div class="v t">${["No","Posible","Sí"][sl]}</div></div>`].join("")}
   document.getElementById("nowKvPub").innerHTML=[["Olas mar adentro",f(now.hs,1," m")],["Olas en el muelle",f(ev.dock,1," m")],["Viento",f(now.ws,0," nudos")+" ("+f(now.wg,0," en rachas)")],["Riesgo de tormenta",tor]].map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join("");
   document.getElementById("nowKvNav").innerHTML=document.getElementById("nowKv").innerHTML.replace(/<span class="solo-int">.*?<\/span>/g,"");
   drawRose(now);
@@ -393,6 +408,10 @@ function skyIco(c,sz=34,noche){const k=skyKind(c)||"claros";const sun=noche?`<pa
   return `<svg width="${sz}" height="${sz}" viewBox="-30 -26 60 60">${g}</svg>`}
 const ICO_AGUA=`<svg width="34" height="34" viewBox="-28 -30 56 60"><path d="M0 -26 C10 -10 18 0 18 10 a18 18 0 0 1 -36 0 C-18 0 -10 -10 0 -26Z" fill="#33C6AB"/><path d="M-8 10 a8 8 0 0 0 8 8" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".8"/></svg>`;
 const ICO_TERMO=`<svg width="34" height="34" viewBox="-20 -32 40 64"><rect x="-6" y="-28" width="12" height="40" rx="6" fill="none" stroke="#fff" stroke-width="3.5" opacity=".9"/><circle cx="0" cy="17" r="11" fill="#ff8a5c"/><rect x="-2.5" y="-14" width="5" height="30" rx="2.5" fill="#ff8a5c"/></svg>`;
+const ICO_OLA=`<svg width="34" height="34" viewBox="-30 -24 60 48"><path d="M-28 4 C-20 -10 -10 -10 -4 0 C2 10 12 10 18 0 C22 -6 26 -6 28 -4" stroke="#6cc4ff" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M-28 16 C-20 2 -10 2 -4 12 C2 22 12 22 18 12 C22 6 26 6 28 8" stroke="#6cc4ff" stroke-width="5" fill="none" stroke-linecap="round" opacity=".55"/></svg>`;
+const ICO_MUELLE=`<svg width="34" height="34" viewBox="-30 -30 60 60"><rect x="-26" y="-6" width="52" height="10" rx="2" fill="#c9a36b"/><rect x="-20" y="4" width="5" height="16" fill="#8a6d4a"/><rect x="15" y="4" width="5" height="16" fill="#8a6d4a"/><path d="M-28 20 C-20 14 -12 14 -4 20 C4 26 12 26 20 20 C24 17 26 17 28 18" stroke="#6cc4ff" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
+const icoViento=d=>`<svg width="34" height="34" viewBox="-30 -30 60 60"><circle r="26" fill="none" stroke="#ffffff" stroke-opacity=".25" stroke-width="2"/><g transform="rotate(${((d||0)+180)%360})"><path d="M0 -22 L9 -6 L3 -6 L3 20 L-3 20 L-3 -6 L-9 -6Z" fill="#33C6AB"/></g></svg>`;
+const ICO_RAYO=on=>`<svg width="34" height="34" viewBox="-30 -30 60 60"><path d="M4 -26 L-14 4 L-2 4 L-8 26 L14 -6 L2 -6 L10 -26Z" fill="${on?"#ffd166":"#ffffff"}" opacity="${on?1:.35}"/></svg>`;
 function renderTiempo(){
   const _w=DATA.winds.find(x=>x&&x.current&&x.current.temperature_2m!=null);const cw=_w?_w.current:{};const sst=DATA.sst&&DATA.sst.current?DATA.sst.current.sea_surface_temperature:null;
   const t=[];
@@ -410,15 +429,15 @@ function renderDias(bf){
     T.forEach((t,i)=>{const d=new Date(t);if(d.toDateString()!==dia.toDateString())return;const h=d.getHours();if(h<9||h>13)return;if(k===0&&d<now&&h<now.getHours())return;const e=evaluate(hourRow(i),bf.f);if(e.lvl>lv){lv=e.lvl;why=e.reasons}});
     if(lv<0)continue;
     const nom=k===0?"Hoy":k===1?"Mañana":dia.toLocaleDateString("es-ES",{weekday:"long"});
-    const v=["Mar bueno ✓","Mar justo: precaución","Mar malo ✗"][lv];
-    const d=lv===0?"Mar dentro de nuestros límites":why.slice(0,2).join(" · ");
+    const v=["Mar bueno","Mar justo","Mar malo"][lv];
+    const d=lv===0?"":why.slice(0,1).join(" · ");
     // tiempo del día: temperatura máxima, cielo más frecuente por la mañana y agua
     const _w0=DATA.winds.find(x=>x&&x.hourly&&x.hourly.temperature_2m);const W0=_w0?_w0.hourly:{};let tmax=null;const codes=[];
     (W0.time||[]).forEach((t,i)=>{const dd=new Date(t);if(dd.toDateString()!==dia.toDateString())return;const h=dd.getHours();const tt=W0.temperature_2m&&W0.temperature_2m[i];if(tt!=null&&h>=8&&h<=19&&(tmax==null||tt>tmax))tmax=tt;if(h>=9&&h<=14&&W0.weather_code&&W0.weather_code[i]!=null)codes.push(W0.weather_code[i])});
     const sev=c=>c>=95?4:c>=51?3:c>=3?2:c===2?1:0;let cc=null;if(codes.length){const cnt={};codes.forEach(c=>{const s=sev(c);cnt[s]=(cnt[s]||0)+1});const top=+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||b-a)[0];cc=codes.some(c=>c>=95)?95:codes.find(c=>sev(c)===top)}
     const ds=DATA.sst&&DATA.sst.daily?DATA.sst.daily.time.indexOf(`${dia.getFullYear()}-${String(dia.getMonth()+1).padStart(2,"0")}-${String(dia.getDate()).padStart(2,"0")}`):-1;const agua=ds>=0?DATA.sst.daily.sea_surface_temperature_max[ds]:null;
     const tw=(cc!=null||tmax!=null)?`<div class="tw">${cc!=null?skyIco(cc,26):""}<span>${cc!=null?SKYTXT[skyKind(cc)]:""}${tmax!=null?" · "+Math.round(tmax)+"°":""}${agua!=null?" · agua "+Math.round(agua)+"°":""}</span></div>`:"";
-    out.push(`<div class="dia ${CLS[lv]}"><div class="q">${nom} · ${dia.toLocaleDateString("es-ES",{day:"numeric",month:"short"})}</div><div class="v">${v}</div><div class="d">${d}</div>${tw}</div>`)}
+    out.push(`<div class="dia ${CLS[lv]}"><div class="q">${nom} · ${dia.toLocaleDateString("es-ES",{day:"numeric",month:"short"})}</div><div class="ico">${["✓","!","✗"][lv]}</div><div class="v">${v}</div>${d?`<div class="d">${d}</div>`:""}${tw}</div>`)}
   document.getElementById("dias").innerHTML=out.join("")||'<div class="small">Sin datos de previsión ahora mismo.</div>';
 }
 

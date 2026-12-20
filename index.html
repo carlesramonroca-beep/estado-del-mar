@@ -30,7 +30,8 @@ input,select{background:#00335a;color:var(--ink);border:1px solid #2f77a6;border
 label{font-size:.85rem;color:var(--mut);display:block;margin-top:8px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .timeline{display:flex;overflow-x:auto;gap:3px;padding-bottom:6px}
-.slot{min-width:34px;text-align:center;font-size:.72rem;color:var(--mut)}
+.slot{min-width:34px;text-align:center;font-size:.72rem;color:var(--mut);position:relative;padding-top:1.3em}
+.slot .dl{position:absolute;top:0;left:3px;white-space:nowrap;line-height:1.2em}
 .slot .b{height:28px;border-radius:5px;margin:3px 0}
 .slot.day{border-left:2px solid #3a7aa8;padding-left:2px}
 table{width:100%;border-collapse:collapse;font-size:.85rem}
@@ -386,7 +387,7 @@ function render(){
   const [h0,h1]=(CFG.hours||"8-19").split("-").map(Number);
   const T=w0.hourly.time;let html="";const slots=[];
   for(let i=ni;i<T.length;i++){const d=new Date(T[i]);const hr=d.getHours();if(hr<h0||hr>h1)continue;const r=hourRow(i);const e=evaluate(r,bf.f);slots.push({r,e});
-    const day=hr===h0||i===ni;html+=`<div class="slot${day?" day":""}" data-k="${slots.length-1}">${day?d.toLocaleDateString("es-ES",{weekday:"short",day:"numeric"}):"&nbsp;"}<div class="b ${CLS[e.lvl]}"></div>${hr}h</div>`}
+    const day=hr===h0||i===ni;html+=`<div class="slot${day?" day":""}" data-k="${slots.length-1}">${day?`<span class="dl">${d.toLocaleDateString("es-ES",{weekday:"short",day:"numeric"})}</span>`:""}<div class="b ${CLS[e.lvl]}"></div>${hr}h</div>`}
   const tl=document.getElementById("timeline");tl.innerHTML=html;
   tl.querySelectorAll(".slot").forEach(el=>{const s=slots[el.dataset.k];const show=()=>{document.getElementById("slotInfo").innerHTML=`<b>${new Date(s.r.t).toLocaleString("es-ES",{weekday:"long",hour:"2-digit",minute:"2-digit"})}</b> · ${LBL[s.e.lvl]} · Ola ${f(s.r.hs,1," m")} (${card(s.r.dir)}) · muelle ${f(s.e.dock,2," m")} · viento ${f(s.r.ws,0)}/${f(s.r.wg,0)} kn ${card(s.r.wd)}${s.e.reasons.length?" — "+s.e.reasons.join("; "):""}`};el.onmouseenter=show;el.onclick=show});
   renderDias(bf);

@@ -88,7 +88,7 @@ const TX={
 "Parte del mar Firusub":["Firusub sea report","Informe de la mar Firusub"],
 "Ahora":["Now","Ara"],"ahora":["now","ara"],
 "Datos para navegantes":["Data for sailors","Dades per a navegants"],
-"Próximas 72 h · salir con la barca":["Next 72 hours · sea conditions for the boat","Pròximes 72 h · estat de la mar per a la barca"],
+"Próximas 72 h · estado del mar para la barca":["Next 72 hours · sea conditions for the boat","Pròximes 72 h · estat de la mar per a la barca"],
 "Evolución del mar y del viento":["Sea and wind trend","Evolució de la mar i del vent"],
 "Olas (m)":["Waves (m)","Ones (m)"],"Viento (nudos)":["Wind (knots)","Vent (nusos)"],
 "Si cancelamos una salida por el estado del mar, eliges tú: otra fecha sin coste, un crédito para usar en un año o la devolución íntegra.":["If we cancel a trip because of the sea, you choose: another date at no cost, a credit to use within a year or a full refund.","Si cancel·lem una sortida per l'estat de la mar, tries tu: una altra data sense cost, un crèdit per usar en un any o la devolució íntegra."],
@@ -109,7 +109,7 @@ const TX={
 "Soleado":["Sunny","Assolellat"],"Despejado":["Clear","Serè"],"Nubes y claros":["Sunny spells","Núvols i clarianes"],"Nublado":["Cloudy","Ennuvolat"],"Lluvia":["Rain","Pluja"],
 "Mar bueno":["Good sea","Mar bona"],"Mar justo":["Marginal sea","Mar justa"],"Mar malo":["Rough sea","Mar dolenta"],
 "━ olas":["━ waves","━ ones"],"┅ olas en el muelle":["┅ waves at the jetty","┅ ones al moll"],"━ viento":["━ wind","━ vent"],"━ rachas":["━ gusts","━ ratxes"],
-"salir":["good","bona"],"justo":["marginal","justa"],"no":["rough","dolenta"],
+"bueno":["good","bona"],"justo":["marginal","justa"],"malo":["rough","dolenta"],
 "muelle: no embarcar":["jetty: no boarding","moll: no embarcar"],"mar abierto: no salir":["offshore: too rough","mar obert: no sortir"],"viento: no salir":["wind: too strong","vent: massa fort"],
 "Sin datos de previsión ahora mismo.":["No forecast data right now.","Ara mateix no hi ha dades de previsió."],
 "No se han podido descargar datos de oleaje. Comprueba la conexión a internet.":["Wave data could not be loaded. Check your internet connection.","No s'han pogut descarregar les dades d'onatge. Comprova la connexió a internet."]
@@ -124,7 +124,7 @@ const RX=[
 [/Atmósfera inestable/g,"Unstable atmosphere","Atmosfera inestable"],[/: posible tormenta/g,": possible thunderstorm",": possible tempesta"],
 [/\bMar de (?=[NSEW])/g,"Sea from ","Mar de "],
 [/\b(kn|m) de (?=[NSEW–])/g,"$1 from ","$1 de "],
-[/· NO SALIR ·/g,"· too rough ·","· mar dolenta ·"],[/· PRECAUCIÓN ·/g,"· take care ·","· mar justa ·"],[/· SALIR ·/g,"· good sea ·","· mar bona ·"],
+[/· mar malo ·/g,"· too rough ·","· mar dolenta ·"],[/· mar justo ·/g,"· take care ·","· mar justa ·"],[/· mar bueno ·/g,"· good sea ·","· mar bona ·"],
 [/· bien$/g,"· good","· bona"],[/· justo$/g,"· marginal","· justa"],[/· mal$/g,"· rough","· dolenta"],
 [/\bOlas (?=[\d–])/g,"Waves ","Ones "],[/\bOla (?=[\d–])/g,"Waves ","Ona "],[/· muelle (?=[\d–])/g,"· jetty ","· moll "],
 [/\b([Vv])iento (?=[\d–])/g,(m,a)=>["wind ","vent "][k].replace(/^./,c=>a==="V"?c.toUpperCase():c)],
@@ -181,7 +181,7 @@ document.addEventListener("DOMContentLoaded",()=>{walk(document.body);
 </section>
 
 <section class="card wide">
-  <h2>Próximas 72 h · salir con la barca</h2>
+  <h2>Próximas 72 h · estado del mar para la barca</h2>
   <div class="timeline" id="timeline"></div>
   <div class="small solo-int-txt">Pasa el dedo o el ratón por encima de cada hora para ver el detalle.<span class="solo-int"> Se usa la predicción corregida con tus observaciones (si las hay).</span></div>
   <div id="slotInfo" class="small" style="margin-top:8px;color:var(--ink)"></div>
@@ -411,7 +411,7 @@ function drawEvo(ni,bf){
   const EMB=document.body.classList.contains("embed");
   const sOla=panel("evoOla",[{k:"hs",c:"#6cc4ff",fill:.18,w:2.2},{k:"dock",c:"#ffffff",dash:"6 4",w:2}],[{v:CFG.tEmbN,c:no,l:"muelle: no embarcar"},{v:CFG.tNavN,c:warn,l:"mar abierto: no salir"}],"m");
   const sVie=panel("evoViento",[{k:"wg",c:"#f1c40f",fill:.12,w:1.5},{k:"ws",c:"#33C6AB",w:2.4}],[{v:CFG.tWindN,c:no,l:"viento: no salir"}],"kn");
-  document.getElementById("evoLeg").innerHTML=EMB?`<span style="color:#6cc4ff">━ olas</span> &nbsp; <span style="color:#fff">┅ olas en el muelle</span> &nbsp; <span style="color:#33C6AB">━ viento</span> &nbsp; <span style="color:#f1c40f">━ rachas</span> &nbsp; <b style="color:${ok}">■</b> salir <b style="color:${warn}">■</b> justo <b style="color:${no}">■</b> no`:`<span style="color:#6cc4ff">━ olas mar adentro</span> &nbsp; <span style="color:#fff">┅ olas en el muelle (estimadas)</span> &nbsp; <span style="color:#33C6AB">━ viento medio</span> &nbsp; <span style="color:#f1c40f">━ rachas</span> &nbsp; <span>barra inferior: <b style="color:${ok}">salir</b> / <b style="color:${warn}">precaución</b> / <b style="color:${no}">no salir</b></span>`;
+  document.getElementById("evoLeg").innerHTML=EMB?`<span style="color:#6cc4ff">━ olas</span> &nbsp; <span style="color:#fff">┅ olas en el muelle</span> &nbsp; <span style="color:#33C6AB">━ viento</span> &nbsp; <span style="color:#f1c40f">━ rachas</span> &nbsp; <b style="color:${ok}">■</b> bueno <b style="color:${warn}">■</b> justo <b style="color:${no}">■</b> malo`:`<span style="color:#6cc4ff">━ olas mar adentro</span> &nbsp; <span style="color:#fff">┅ olas en el muelle (estimadas)</span> &nbsp; <span style="color:#33C6AB">━ viento medio</span> &nbsp; <span style="color:#f1c40f">━ rachas</span> &nbsp; <span>barra inferior: <b style="color:${ok}">salir</b> / <b style="color:${warn}">precaución</b> / <b style="color:${no}">no salir</b></span>`;
   const tip=document.getElementById("evoTip"),wrap=tip.parentElement;const f=(v,d=1)=>v==null?"–":v.toFixed(d);
   function move(ev){const svg=ev.currentTarget,rc=svg.getBoundingClientRect();const cx=(ev.touches?ev.touches[0].clientX:ev.clientX);
     const x=(cx-rc.left)/rc.width*W;let i=Math.round((x-pl)/(W-pl-pr)*(N-1));i=Math.max(0,Math.min(N-1,i));const r=rows[i];
@@ -459,7 +459,7 @@ function render(){
   for(let i=ni;i<T.length;i++){const d=new Date(T[i]);const hr=d.getHours();if(hr<h0||hr>h1)continue;const r=hourRow(i);const e=evaluate(r,bf.f);slots.push({r,e});
     const day=hr===h0||i===ni;html+=`<div class="slot${day?" day":""}" data-k="${slots.length-1}">${day?`<span class="dl">${d.toLocaleDateString(LOC,{weekday:"short",day:"numeric"})}</span>`:""}<div class="b ${CLS[e.lvl]}"></div>${hr}h</div>`}
   const tl=document.getElementById("timeline");tl.innerHTML=html;
-  tl.querySelectorAll(".slot").forEach(el=>{const s=slots[el.dataset.k];const show=()=>{document.getElementById("slotInfo").innerHTML=`<b>${new Date(s.r.t).toLocaleString(LOC,{weekday:"long",hour:"2-digit",minute:"2-digit"})}</b> · ${LBL[s.e.lvl]} · Ola ${f(s.r.hs,1," m")} (${card(s.r.dir)}) · muelle ${f(s.e.dock,2," m")} · viento ${f(s.r.ws,0)}/${f(s.r.wg,0)} kn ${card(s.r.wd)}${s.e.reasons.length?" — "+s.e.reasons.join("; "):""}`};el.onmouseenter=show;el.onclick=show});
+  tl.querySelectorAll(".slot").forEach(el=>{const s=slots[el.dataset.k];const show=()=>{document.getElementById("slotInfo").innerHTML=`<b>${new Date(s.r.t).toLocaleString(LOC,{weekday:"long",hour:"2-digit",minute:"2-digit"})}</b> · ${EMB?["mar bueno","mar justo","mar malo"][s.e.lvl]:LBL[s.e.lvl]} · Ola ${f(s.r.hs,1," m")} (${card(s.r.dir)}) · muelle ${f(s.e.dock,2," m")} · viento ${f(s.r.ws,0)}/${f(s.r.wg,0)} kn ${card(s.r.wd)}${s.e.reasons.length?" — "+s.e.reasons.join("; "):""}`};el.onmouseenter=show;el.onclick=show});
   renderDias(bf);
   try{renderTiempo()}catch(e){console.error(e)}
   try{drawEvo(ni,bf)}catch(e){console.error(e)}

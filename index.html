@@ -74,6 +74,76 @@ body.embed #nowReasons.okr{display:none}
  #parteAvisos,#parteText,#parteMeta{overflow-wrap:anywhere}
 }
 </style>
+<script>
+// Idioma de la página incrustada: ?lang=en | ca (sin parámetro: castellano, sin cambios). Traduce los textos ya pintados.
+const LANG=(/[?&]lang=(en|ca)\b/.exec(location.search)||[])[1]||"es";
+const LOC={es:"es-ES",en:"en-GB",ca:"ca-ES"}[LANG];
+if(LANG!=="es"){
+document.documentElement.lang=LANG;
+const k=LANG==="en"?0:1;
+// textos completos
+const TX={
+"¿Cómo estará el mar?":["What will the sea be like?","Com estarà la mar?"],
+"🕘 Por la mañana (9-13 h) · si tienes reserva, te la confirmamos cada día.":["🕘 Mornings (9 am-1 pm) · if you have a booking, we confirm it day by day.","🕘 Al matí (9-13 h) · si tens reserva, te la confirmam cada dia."],
+"Parte del mar Firusub":["Firusub sea report","Informe de la mar Firusub"],
+"Ahora":["Now","Ara"],"ahora":["now","ara"],
+"Datos para navegantes":["Data for sailors","Dades per a navegants"],
+"Próximas 72 h · salir con la barca":["Next 72 hours · sea conditions for the boat","Pròximes 72 h · estat de la mar per a la barca"],
+"Evolución del mar y del viento":["Sea and wind trend","Evolució de la mar i del vent"],
+"Olas (m)":["Waves (m)","Ones (m)"],"Viento (nudos)":["Wind (knots)","Vent (nusos)"],
+"Si cancelamos una salida por el estado del mar, eliges tú: otra fecha sin coste, un crédito para usar en un año o la devolución íntegra.":["If we cancel a trip because of the sea, you choose: another date at no cost, a credit to use within a year or a full refund.","Si cancel·lam una sortida per l'estat de la mar, tries tu: una altra data sense cost, un crèdit per usar en un any o la devolució íntegra."],
+"Ver condiciones":["See conditions (in English)","Veure condicions (en castellà)"],
+"Datos: Open-Meteo (CC BY 4.0) · Puertos del Estado · AEMET.":["Data: Open-Meteo (CC BY 4.0) · Puertos del Estado · AEMET (Spanish Met Office).","Dades: Open-Meteo (CC BY 4.0) · Puertos del Estado · AEMET."],
+"BIEN":["GOOD","BONA"],"JUSTO":["TAKE CARE","JUSTA"],"MAL":["ROUGH","DOLENTA"],
+"Ahora el mar está bien":["The sea is good right now","Ara la mar està bé"],
+"Mar justo: lo valoramos en el muelle":["Marginal sea: we decide at the jetty","Mar justa: ho valoram al moll"],
+"Ahora el mar no está para salir":["Right now the sea is too rough to go out","Ara la mar no està per sortir"],
+"Sin factores limitantes":["No limiting factors","Sense factors limitants"],
+"Ola mar abierto":["Waves offshore","Ona a mar obert"],"Mar de fondo":["Swell","Mar de fons"],"Mar de viento":["Wind waves","Mar de vent"],
+"Ola est. muelle":["Waves at the jetty (est.)","Ona est. al moll"],"Viento":["Wind","Vent"],"Rachas":["Gusts","Ratxes"],
+"Tormenta / rayos":["Storm / lightning","Tempesta / llamps"],"Mejor amarre":["Best mooring side","Millor amarrament"],
+"indiferente":["either","indiferent"],"lado diagonal (da al ESE)":["diagonal side (faces ESE)","costat diagonal (mira a l'ESE)"],"lado recto (da al S)":["straight side (faces S)","costat recte (mira al S)"],
+"Olas fuera":["Waves offshore","Ones a fora"],"En el muelle":["At the jetty","Al moll"],"Calma":["Calm","Calma"],
+"Tormenta":["Storm","Tempesta"],"Posible":["Possible","Possible"],"Sí":["Yes","Sí"],
+"Agua":["Water","Aigua"],"Aire":["Air","Aire"],"Cielo":["Sky","Cel"],
+"Soleado":["Sunny","Assolellat"],"Despejado":["Clear","Serè"],"Nubes y claros":["Sunny spells","Núvols i clarianes"],"Nublado":["Cloudy","Ennuvolat"],"Lluvia":["Rain","Pluja"],
+"Mar bueno":["Good sea","Mar bona"],"Mar justo":["Marginal sea","Mar justa"],"Mar malo":["Rough sea","Mar dolenta"],
+"━ olas":["━ waves","━ ones"],"┅ olas en el muelle":["┅ waves at the jetty","┅ ones al moll"],"━ viento":["━ wind","━ vent"],"━ rachas":["━ gusts","━ ratxes"],
+"salir":["good","bona"],"justo":["marginal","justa"],"no":["rough","dolenta"],
+"muelle: no embarcar":["jetty: no boarding","moll: no embarcar"],"mar abierto: no salir":["offshore: too rough","mar obert: no sortir"],"viento: no salir":["wind: too strong","vent: massa fort"],
+"Sin datos de previsión ahora mismo.":["No forecast data right now.","Ara mateix no hi ha dades de previsió."],
+"No se han podido descargar datos de oleaje. Comprueba la conexión a internet.":["Wave data could not be loaded. Check your internet connection.","No s'han pogut descarregar les dades d'onatge. Comprova la connexió a internet."]
+};
+// trozos dentro de frases con cifras (de más largo a más corto)
+const RX=[
+[/: el muelle queda abrigado, en la amarra habrá mucho menos que mar adentro/g,": the jetty is sheltered, with much less sea at the mooring than offshore",": el moll queda arrecerat, a l'amarrament n'hi haurà molta menys que mar endins"],
+[/Mar de fondo entrando al muelle/g,"Swell reaching the jetty","Mar de fons entrant al moll"],
+[/Ola estimada en el muelle/g,"Estimated waves at the jetty:","Ona estimada al moll:"],
+[/Ola en mar abierto/g,"Waves offshore:","Ona a mar obert:"],
+[/Tormenta prevista: riesgo de rayos/g,"Thunderstorm forecast: risk of lightning","Tempesta prevista: risc de llamps"],
+[/Atmósfera inestable/g,"Unstable atmosphere","Atmosfera inestable"],[/: posible tormenta/g,": possible thunderstorm",": possible tempesta"],
+[/\bMar de (?=[NSEW])/g,"Sea from ","Mar de "],
+[/\b(kn|m) de (?=[NSEW–])/g,"$1 from ","$1 de "],
+[/· NO SALIR ·/g,"· too rough ·","· mar dolenta ·"],[/· PRECAUCIÓN ·/g,"· take care ·","· mar justa ·"],[/· SALIR ·/g,"· good sea ·","· mar bona ·"],
+[/· bien$/g,"· good","· bona"],[/· justo$/g,"· marginal","· justa"],[/· mal$/g,"· rough","· dolenta"],
+[/\bOlas (?=[\d–])/g,"Waves ","Ones "],[/\bOla (?=[\d–])/g,"Waves ","Ona "],[/· muelle (?=[\d–])/g,"· jetty ","· moll "],
+[/\b([Vv])iento (?=[\d–])/g,(m,a)=>["wind ","vent "][k].replace(/^./,c=>a==="V"?c.toUpperCase():c)],
+[/\b([Rr])achas (?=[\d–])/g,(m,a)=>["gusts ","ratxes "][k].replace(/^./,c=>a==="R"?c.toUpperCase():c)],
+[/· agua (?=\d)/g,"· water ","· aigua "],
+[/^Hoy ·/g,"Today ·","Avui ·"],[/^Mañana ·/g,"Tomorrow ·","Demà ·"],
+[/^(Soleado|Nubes y claros|Nublado|Lluvia|Tormenta)(?= ·)/g,m=>TX[m][k]],
+[/^Bajo\b/g,"Low","Baix"],[/^Medio\b/g,"Medium","Mitjà"],[/^ALTO\b/g,"HIGH","ALT"]
+];
+const tr=n=>{const o=n.nodeValue,t=o.trim();if(!t||/^(SCRIPT|STYLE)$/.test(n.parentNode&&n.parentNode.nodeName))return;
+  let v=Object.prototype.hasOwnProperty.call(TX,t)?o.replace(t,()=>TX[t][k]):o;
+  if(v===o)for(const r of RX)v=v.replace(r[0],typeof r[1]==="function"?r[1]:r[1+k]);
+  if(v!==o)n.nodeValue=v};
+const walk=r=>{if(r.nodeType===3)return tr(r);if(r.nodeType!==1)return;const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);const a=[];while(w.nextNode())a.push(w.currentNode);a.forEach(tr)};
+new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(walk))).observe(document.documentElement,{childList:true,subtree:true});
+document.addEventListener("DOMContentLoaded",()=>{walk(document.body);
+  if(LANG==="en")document.querySelectorAll('a[href*="politica-de-contratacion"]').forEach(a=>a.href="https://firusub.com/en/hiring-and-refund-policy/")});
+}
+</script>
 </head>
 <body>
 <header>
@@ -284,7 +354,7 @@ async function load(){
   if(!waves[0]&&!waves[1]){document.getElementById("err").textContent="No se han podido descargar datos de oleaje. Comprueba la conexión a internet.";document.getElementById("upd").textContent="";return}
   DATA={waves,winds,sst:SST};
   render();
-  document.getElementById("upd").textContent="Actualizado "+new Date().toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"});
+  document.getElementById("upd").textContent="Actualizado "+new Date().toLocaleTimeString(LOC,{hour:"2-digit",minute:"2-digit"});
 }
 function pick(arr,i){return arr&&arr[i]!=null?arr[i]:null}
 function hourRow(i){
@@ -312,7 +382,7 @@ function renderParte(){
   const t=PARTE.actualizado?new Date(PARTE.actualizado):null;const hh=t?(Date.now()-t)/3600e3:0;const old=t&&hh>6;
   c.classList.toggle("stale",!!old);if(old){d.className="dot na";d.textContent="PENDIENTE"}
   document.getElementById("parteAvisos").innerHTML=(PARTE.avisos?`⚠️ <b>Avisos AEMET:</b> ${String(PARTE.avisos).replace(/</g,"&lt;")}<br>`:"")+(PARTE.rayos?`⚡ <b>Rayos:</b> ${String(PARTE.rayos).replace(/</g,"&lt;")}`:"");
-  document.getElementById("parteMeta").innerHTML=(t?`<b>Actualizado ${hh<1?"hace menos de 1 h":"hace "+Math.round(hh)+" h"}</b> (${t.toLocaleString("es-ES",{weekday:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})})`:"")+(PARTE.boya?` · Boya Dragonera: ${PARTE.boya}`:"")+(PARTE.correccion?`<span class="solo-int"> · Corrección aplicada ×${Number(PARTE.correccion).toFixed(2)}</span>`:"")+(old?" · <b>parte pendiente de actualizar: mira la previsión automática</b>":"");
+  document.getElementById("parteMeta").innerHTML=(t?`<b>Actualizado ${hh<1?"hace menos de 1 h":"hace "+Math.round(hh)+" h"}</b> (${t.toLocaleString(LOC,{weekday:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})})`:"")+(PARTE.boya?` · Boya Dragonera: ${PARTE.boya}`:"")+(PARTE.correccion?`<span class="solo-int"> · Corrección aplicada ×${Number(PARTE.correccion).toFixed(2)}</span>`:"")+(old?" · <b>parte pendiente de actualizar: mira la previsión automática</b>":"");
 }
 
 function drawEvo(ni,bf){
@@ -328,7 +398,7 @@ function drawEvo(ni,bf){
     // fondo por franjas (estado de salida)
     rows.forEach((r,i)=>{if(i===N-1)return;const c=[ok,warn,no][r.lvl];g+=`<rect x="${X(i)}" y="${H-pb+3}" width="${X(i+1)-X(i)+0.5}" height="5" fill="${c}" opacity=".85"/>`});
     for(let v=0;v<=max+1e-9;v+=step)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ffffff" stroke-opacity=".08"/><text x="${pl-5}" y="${Y(v)+3}" text-anchor="end" font-size="11" fill="${mut}">${unit==="kn"?v:v.toFixed(step<1?1:0)}</text>`;
-    T.forEach((t,i)=>{const d=new Date(t);if(d.getHours()===0){g+=`<line x1="${X(i)}" x2="${X(i)}" y1="${pt}" y2="${H-pb}" stroke="#ffffff" stroke-opacity=".18"/>`;g+=`<text x="${X(i)+4}" y="${H-pb-4}" font-size="11" fill="${mut}">${d.toLocaleDateString("es-ES",{weekday:"short",day:"numeric"})}</text>`}});
+    T.forEach((t,i)=>{const d=new Date(t);if(d.getHours()===0){g+=`<line x1="${X(i)}" x2="${X(i)}" y1="${pt}" y2="${H-pb}" stroke="#ffffff" stroke-opacity=".18"/>`;g+=`<text x="${X(i)+4}" y="${H-pb-4}" font-size="11" fill="${mut}">${d.toLocaleDateString(LOC,{weekday:"short",day:"numeric"})}</text>`}});
     thr.forEach(t=>{g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(t.v)}" y2="${Y(t.v)}" stroke="${t.c}" stroke-dasharray="5 4" stroke-opacity=".8"/><text x="${W-pr-2}" y="${Y(t.v)-3}" text-anchor="end" font-size="10" fill="${t.c}">${t.l}</text>`});
     series.forEach(s=>{const pts=rows.map((r,i)=>r[s.k]==null?null:[X(i),Y(r[s.k])]).filter(Boolean);if(!pts.length)return;
       const line=pts.map(p=>p.join(",")).join(" ");
@@ -346,7 +416,7 @@ function drawEvo(ni,bf){
   function move(ev){const svg=ev.currentTarget,rc=svg.getBoundingClientRect();const cx=(ev.touches?ev.touches[0].clientX:ev.clientX);
     const x=(cx-rc.left)/rc.width*W;let i=Math.round((x-pl)/(W-pl-pr)*(N-1));i=Math.max(0,Math.min(N-1,i));const r=rows[i];
     [sOla,sVie].forEach(s=>{const l=s.querySelector(".cur");l.setAttribute("x1",X(i));l.setAttribute("x2",X(i));l.style.display=""});
-    tip.innerHTML=`<b>${new Date(r.t).toLocaleString("es-ES",{weekday:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})}</b> · ${[EMB?"bien":"salir",EMB?"justo":"precaución",EMB?"mal":"no salir"][r.lvl]}<br>Olas ${f(r.hs)} m (${card(r.dir)}) · muelle ${f(r.dock)} m<br>Viento ${f(r.ws,0)} kn (${card(r.wd)}) · rachas ${f(r.wg,0)} kn`;
+    tip.innerHTML=`<b>${new Date(r.t).toLocaleString(LOC,{weekday:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})}</b> · ${[EMB?"bien":"salir",EMB?"justo":"precaución",EMB?"mal":"no salir"][r.lvl]}<br>Olas ${f(r.hs)} m (${card(r.dir)}) · muelle ${f(r.dock)} m<br>Viento ${f(r.ws,0)} kn (${card(r.wd)}) · rachas ${f(r.wg,0)} kn`;
     tip.style.display="block";const wr=wrap.getBoundingClientRect();let left=cx-wr.left+12;if(left+tip.offsetWidth>wr.width)left=cx-wr.left-tip.offsetWidth-12;tip.style.left=Math.max(0,left)+"px";tip.style.top=(rc.top-wr.top+6)+"px"}
   function out(){tip.style.display="none";[sOla,sVie].forEach(s=>{const l=s.querySelector(".cur");if(l)l.style.display="none"})}
   [sOla,sVie].forEach(s=>{s.onmousemove=move;s.ontouchstart=move;s.ontouchmove=move;s.onmouseleave=out;s.ontouchend=()=>setTimeout(out,2500)});
@@ -387,9 +457,9 @@ function render(){
   const [h0,h1]=(CFG.hours||"8-19").split("-").map(Number);
   const T=w0.hourly.time;let html="";const slots=[];
   for(let i=ni;i<T.length;i++){const d=new Date(T[i]);const hr=d.getHours();if(hr<h0||hr>h1)continue;const r=hourRow(i);const e=evaluate(r,bf.f);slots.push({r,e});
-    const day=hr===h0||i===ni;html+=`<div class="slot${day?" day":""}" data-k="${slots.length-1}">${day?`<span class="dl">${d.toLocaleDateString("es-ES",{weekday:"short",day:"numeric"})}</span>`:""}<div class="b ${CLS[e.lvl]}"></div>${hr}h</div>`}
+    const day=hr===h0||i===ni;html+=`<div class="slot${day?" day":""}" data-k="${slots.length-1}">${day?`<span class="dl">${d.toLocaleDateString(LOC,{weekday:"short",day:"numeric"})}</span>`:""}<div class="b ${CLS[e.lvl]}"></div>${hr}h</div>`}
   const tl=document.getElementById("timeline");tl.innerHTML=html;
-  tl.querySelectorAll(".slot").forEach(el=>{const s=slots[el.dataset.k];const show=()=>{document.getElementById("slotInfo").innerHTML=`<b>${new Date(s.r.t).toLocaleString("es-ES",{weekday:"long",hour:"2-digit",minute:"2-digit"})}</b> · ${LBL[s.e.lvl]} · Ola ${f(s.r.hs,1," m")} (${card(s.r.dir)}) · muelle ${f(s.e.dock,2," m")} · viento ${f(s.r.ws,0)}/${f(s.r.wg,0)} kn ${card(s.r.wd)}${s.e.reasons.length?" — "+s.e.reasons.join("; "):""}`};el.onmouseenter=show;el.onclick=show});
+  tl.querySelectorAll(".slot").forEach(el=>{const s=slots[el.dataset.k];const show=()=>{document.getElementById("slotInfo").innerHTML=`<b>${new Date(s.r.t).toLocaleString(LOC,{weekday:"long",hour:"2-digit",minute:"2-digit"})}</b> · ${LBL[s.e.lvl]} · Ola ${f(s.r.hs,1," m")} (${card(s.r.dir)}) · muelle ${f(s.e.dock,2," m")} · viento ${f(s.r.ws,0)}/${f(s.r.wg,0)} kn ${card(s.r.wd)}${s.e.reasons.length?" — "+s.e.reasons.join("; "):""}`};el.onmouseenter=show;el.onclick=show});
   renderDias(bf);
   try{renderTiempo()}catch(e){console.error(e)}
   try{drawEvo(ni,bf)}catch(e){console.error(e)}
@@ -429,7 +499,7 @@ function renderDias(bf){
     let lv=-1,why=[];
     T.forEach((t,i)=>{const d=new Date(t);if(d.toDateString()!==dia.toDateString())return;const h=d.getHours();if(h<9||h>13)return;if(k===0&&d<now&&h<now.getHours())return;const e=evaluate(hourRow(i),bf.f);if(e.lvl>lv){lv=e.lvl;why=e.reasons}});
     if(lv<0)continue;
-    const nom=k===0?"Hoy":k===1?"Mañana":dia.toLocaleDateString("es-ES",{weekday:"long"});
+    const nom=k===0?"Hoy":k===1?"Mañana":dia.toLocaleDateString(LOC,{weekday:"long"});
     const v=["Mar bueno","Mar justo","Mar malo"][lv];
     const d=lv===0?"":why.slice(0,1).join(" · ");
     // tiempo del día: temperatura máxima, cielo más frecuente por la mañana y agua
@@ -438,7 +508,7 @@ function renderDias(bf){
     const sev=c=>c>=95?4:c>=51?3:c>=3?2:c===2?1:0;let cc=null;if(codes.length){const cnt={};codes.forEach(c=>{const s=sev(c);cnt[s]=(cnt[s]||0)+1});const top=+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||b-a)[0];cc=codes.some(c=>c>=95)?95:codes.find(c=>sev(c)===top)}
     const ds=DATA.sst&&DATA.sst.daily?DATA.sst.daily.time.indexOf(`${dia.getFullYear()}-${String(dia.getMonth()+1).padStart(2,"0")}-${String(dia.getDate()).padStart(2,"0")}`):-1;const agua=ds>=0?DATA.sst.daily.sea_surface_temperature_max[ds]:null;
     const tw=(cc!=null||tmax!=null)?`<div class="tw">${cc!=null?skyIco(cc,26):""}<span>${cc!=null?SKYTXT[skyKind(cc)]:""}${tmax!=null?" · "+Math.round(tmax)+"°":""}${agua!=null?" · agua "+Math.round(agua)+"°":""}</span></div>`:"";
-    out.push(`<div class="dia ${CLS[lv]}"><div class="q">${nom} · ${dia.toLocaleDateString("es-ES",{day:"numeric",month:"short"})}</div><div class="ico">${["✓","!","✗"][lv]}</div><div class="v">${v}</div>${d?`<div class="d">${d}</div>`:""}${tw}</div>`)}
+    out.push(`<div class="dia ${CLS[lv]}"><div class="q">${nom} · ${dia.toLocaleDateString(LOC,{day:"numeric",month:"short"})}</div><div class="ico">${["✓","!","✗"][lv]}</div><div class="v">${v}</div>${d?`<div class="d">${d}</div>`:""}${tw}</div>`)}
   document.getElementById("dias").innerHTML=out.join("")||'<div class="small">Sin datos de previsión ahora mismo.</div>';
 }
 
@@ -471,7 +541,7 @@ function drawChart(ni){
   let g="";
   for(let v=0;v<=max;v+=0.5)g+=`<line x1="${pl}" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="#2c6a96"/><text x="${pl-4}" y="${Y(v)+3}" text-anchor="end">${v}</text>`;
   g+=`<line x1="${pl}" x2="${W}" y1="${Y(CFG.tNavW)}" y2="${Y(CFG.tNavW)}" stroke="#f1c40f" stroke-dasharray="4 4" opacity=".6"/>`;
-  T.forEach((t,i)=>{const d=new Date(t);if(d.getHours()===0)g+=`<line x1="${X(i)}" x2="${X(i)}" y1="${pt}" y2="${H-pb}" stroke="#3a7aa8"/><text x="${X(i)+3}" y="${H-8}">${d.toLocaleDateString("es-ES",{weekday:"short",day:"numeric"})}</text>`});
+  T.forEach((t,i)=>{const d=new Date(t);if(d.getHours()===0)g+=`<line x1="${X(i)}" x2="${X(i)}" y1="${pt}" y2="${H-pb}" stroke="#3a7aa8"/><text x="${X(i)+3}" y="${H-8}">${d.toLocaleDateString(LOC,{weekday:"short",day:"numeric"})}</text>`});
   g+=`<line x1="${X(ni)}" x2="${X(ni)}" y1="${pt}" y2="${H-pb}" stroke="#e74c3c"/><text x="${X(ni)+3}" y="${pt+10}" fill="#e74c3c">ahora</text>`;
   // observations
   getObs().forEach(o=>{const idx=T.findIndex(t=>Math.abs(new Date(t)-new Date(o.t))<1800e3);if(idx>=0)g+=`<circle cx="${X(idx)}" cy="${Y(o.h/Math.max(exposureNow(o),0.05))}" r="4" fill="#e74c3c"><title>Observado</title></circle>`});
@@ -496,7 +566,7 @@ function clearObs(){store("fs_obs",[]);render()}
 function renderObs(bf){
   const obs=getObs();
   document.getElementById("bias").innerHTML=bf.n<2?`Con ${bf.n} observación${bf.n===1?"":"es"} aún no se corrige el modelo (mínimo 2).`:`Con ${bf.n} observaciones, en el muelle hay de media <b>×${bf.f.toFixed(2)}</b> lo que estiman los modelos → ${bf.f>1.15?"los modelos se quedan cortos en Sant Elm":bf.f<0.85?"los modelos exageran en Sant Elm":"los modelos aciertan bastante"}.`;
-  document.getElementById("obsTable").innerHTML=obs.length?"<tr><th>Fecha</th><th>Real</th><th>Modelo</th><th>Embarque</th><th>Nota</th></tr>"+obs.slice(-8).reverse().map(o=>`<tr><td>${new Date(o.t).toLocaleString("es-ES",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</td><td>${o.h.toFixed(1)} m</td><td>${o.model.toFixed(2)} m</td><td>${o.ok===1?"✅":o.ok===0?"⛔":"⚠️"}</td><td>${(o.note||"").replace(/</g,"&lt;")}</td></tr>`).join(""):"";
+  document.getElementById("obsTable").innerHTML=obs.length?"<tr><th>Fecha</th><th>Real</th><th>Modelo</th><th>Embarque</th><th>Nota</th></tr>"+obs.slice(-8).reverse().map(o=>`<tr><td>${new Date(o.t).toLocaleString(LOC,{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</td><td>${o.h.toFixed(1)} m</td><td>${o.model.toFixed(2)} m</td><td>${o.ok===1?"✅":o.ok===0?"⛔":"⚠️"}</td><td>${(o.note||"").replace(/</g,"&lt;")}</td></tr>`).join(""):"";
 }
 
 loadCfg();load();setInterval(load,15*60*1000);

@@ -92,7 +92,7 @@ const TX={
 "Evolución del mar y del viento":["Sea and wind trend","Evolució de la mar i del vent"],
 "Olas (m)":["Waves (m)","Ones (m)"],"Viento (nudos)":["Wind (knots)","Vent (nusos)"],
 "Si cancelamos una salida por el estado del mar, eliges tú: otra fecha sin coste, un crédito para usar en un año o la devolución íntegra.":["If we cancel a trip because of the sea, you choose: another date at no cost, a credit to use within a year or a full refund.","Si cancel·lem una sortida per l'estat de la mar, tries tu: una altra data sense cost, un crèdit per usar en un any o la devolució íntegra."],
-"Ver condiciones":["See conditions (in English)","Veure condicions (en castellà)"],
+"Ver condiciones":["See conditions","Veure condicions"],
 "Datos: Open-Meteo (CC BY 4.0) · Puertos del Estado · AEMET.":["Data: Open-Meteo (CC BY 4.0) · Puertos del Estado · AEMET (Spanish Met Office).","Dades: Open-Meteo (CC BY 4.0) · Puertos del Estado · AEMET."],
 "BIEN":["GOOD","BONA"],"JUSTO":["TAKE CARE","JUSTA"],"MAL":["ROUGH","DOLENTA"],
 "Ahora el mar está bien":["The sea is good right now","Ara la mar està bé"],
@@ -141,7 +141,7 @@ const tr=n=>{const o=n.nodeValue,t=o.trim();if(!t||/^(SCRIPT|STYLE)$/.test(n.par
 const walk=r=>{if(r.nodeType===3)return tr(r);if(r.nodeType!==1)return;const w=document.createTreeWalker(r,NodeFilter.SHOW_TEXT);const a=[];while(w.nextNode())a.push(w.currentNode);a.forEach(tr)};
 new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(walk))).observe(document.documentElement,{childList:true,subtree:true});
 document.addEventListener("DOMContentLoaded",()=>{walk(document.body);
-  if(LANG==="en")document.querySelectorAll('a[href*="politica-de-contratacion"]').forEach(a=>a.href="https://firusub.com/en/hiring-and-refund-policy/")});
+  document.querySelectorAll('a[href*="politica-de-contratacion"]').forEach(a=>a.href=LANG==="en"?"https://firusub.com/en/hiring-and-refund-policy/":"https://firusub.com/ca/condicions-de-contractacio/")});
 }
 </script>
 </head>
